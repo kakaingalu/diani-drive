@@ -1,6 +1,6 @@
 # Gap review (2026-12-21)
 
-This review was originally written against the M0 scaffold, before M1, M2 and M3 implementation. It records design and specification gaps; it is not a current code-status report. For current implementation status and next steps, read DEV_NOTES.md and docs/TASKS.md.
+Review of every .md file against the code. Code state: M0. Every file in src/, tests/, tools/, desktop/ and .github/ is a placeholder, so nothing is built yet.
 
 This file does not change DECISIONS.md, TASKS.md or the system specs. Decisions are append-only and need your approval. Section 1 lists the proposed entries (D-059 onward). Once you approve them, the Planner adds them to DECISIONS.md and TASKS.md.
 
@@ -97,7 +97,7 @@ Mixamo and Sketchfab terms: check before each download, because the licence can 
 
 ## 6. Data the project needs from you
 
-M1 and M2 are implemented but still need a hands-on review. M3 still needs the exact centre pin and a review of the matatu stands. Later tasks may need the other inputs below.
+You can start M1 now. Nothing in M1 depends on you. Items below are asked for when the task needs them.
 
 | When | What | Task |
 |---|---|---|
@@ -122,4 +122,4 @@ M1 and M2 are implemented but still need a hands-on review. M3 still needs the e
 - Sun azimuth 245 degrees matches the December sunset from Diani (calculated at 246.5 degrees, within rounding).
 - Pedestrian, animal and kerb contact rules agree between npc.md, collisions-and-scoring.md and CONTENT_GUIDELINES.md.
 - Save keys in app-flow-and-settings.md match the storage tests planned in QA.md.
-- Every system file's "Files" list matches an existing module in src/.
+- Every system file's "Files" list matches an existing placeholder in src/.

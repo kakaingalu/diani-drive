@@ -1,7 +1,7 @@
 # Architecture
 
 ## Stack
-Babylon.js (rendering, PBR, post-processing) - TypeScript, strict mode - Vite (dev and build) - Cloudflare Pages (web) - Electron (desktop wrapper, M9).
+Babylon.js (rendering, PBR, post-processing) - TypeScript, strict mode - Vite (dev and build) - GitHub Pages (web) - Electron (desktop wrapper, M9).
 
 ## Layers (a higher layer may call a lower one; lower layers talk up only through events)
 1. core/ - engine, loop, input, events, settings. Knows nothing about the game.

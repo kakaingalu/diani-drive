@@ -61,7 +61,7 @@ Each task names its role (docs/roles/) and the system file it follows.
 - T-M7-08 First-run tutorial (D-040). Role: builder. Follows: app-flow-and-settings.md
 
 ## M8 - Web release - TODO
-- T-M8-01 Cloudflare Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
+- T-M8-01 GitHub Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
 - T-M8-02 Cross-browser and device test pass (QA.md). Role: reviewer
 - T-M8-03 Credits screen checked against assets/licences/. Role: asset-helper
 
