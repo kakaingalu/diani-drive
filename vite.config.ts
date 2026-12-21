@@ -6,7 +6,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
     outDir: 'dist',
-    sourcemap: true,
+    // Cloudflare Pages rejects individual assets larger than 25 MiB.
+    // Keep source maps out of the production deployment bundle.
+    sourcemap: false,
   },
   server: {
     port: 5173,
