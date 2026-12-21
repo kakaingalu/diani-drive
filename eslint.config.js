@@ -13,6 +13,16 @@ export default tseslint.config(
     },
   },
   {
+    files: ['**/*.ts'],
+    rules: {
+      // Numbers in log and HUD strings are intended.
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      // Babylon's typings make this rule misfire on every material assignment (mesh.material = mat).
+      // The assignments are correct at runtime, so the rule is off for the project.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+    },
+  },
+  {
     files: ['**/*.js'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
   },

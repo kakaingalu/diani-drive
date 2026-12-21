@@ -45,3 +45,16 @@
 - Four placeholder test files excluded in vitest.config.ts until their milestones.
 - 23 automated tests pass (vehicle physics, input, loop).
 
+## M2 - Traffic and collisions (2026-12-21)
+- Pooled traffic: 10 cars on PC, 6 on phones (coarse pointer), 3 boda-bodas. One mesh per slot, reused. Seeded, so every run plays the same traffic (T-M2-01).
+- Spawns 150 to 200 m ahead, in the forward and oncoming lanes. Despawns 100 m behind, and also 300 m ahead so the pool can refill.
+- Car following holds 20 m between bumpers. Brake lights come on when slowing. Matatus are 15 percent of cars (stops come in M3).
+- Oriented-box overlap (separating axis) checked every step for traffic within 20 m. Contact counts once per touch (T-M2-02).
+- Contact rules: under 15 km/h is a scrape (-20, speed halved, car pushed clear). 15 km/h and over is a hard hit and ends the run.
+- Checkpoint run: 3-second countdown, 8-minute clock, six gates 500 m apart. A gate counts once, when crossed from the front and moving forward (T-M2-03).
+- Scoring: checkpoint 100 plus 5 per second left; clean driving 1 point per clean second; distance shown at 1 point per 10 m.
+- Run ends on a hard hit, clock zero, or the last gate. Points already earned are kept. R restarts.
+- Boda-bodas keep to the left, change lateral target every 4 to 8 s, and use the same contact rules as cars (T-M2-05).
+- Event bus (car:crashed, checkpoint:reached, run:ended) for later audio and UI.
+- Temporary text HUD and results panel. Strings collected in src/ui/strings.ts (D-034). Full menus remain in M7.
+- Tests: 74 passing, covering collisions, scoring, gates, the run rules, traffic, random and whole-run scenarios.

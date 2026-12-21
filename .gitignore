@@ -9,3 +9,4 @@ coverage/
 .vite/
 *.tsbuildinfo
 desktop/node_modules/
+dist-single/

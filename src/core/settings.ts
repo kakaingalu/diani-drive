@@ -59,7 +59,61 @@ export const CHASE_CAMERA = {
   followLerpPerSecond: 8,
 } as const;
 
-// Temporary dev readout, removed in M7 (HUD).
-export const DEBUG: { showSpeedText: boolean } = {
-  showSpeedText: true,
-};
+// Road layout for M2 (flat test road). Real layout arrives in M3.
+// Travel direction is +z for the forward lane and -z for the oncoming lane; left-hand traffic (D-007).
+export const ROAD = {
+  laneWidthM: 3.2,
+  halfWidthM: 3.2, // two lanes
+  forwardLaneX: -1.6,
+  oncomingLaneX: 1.6,
+  lengthM: 4000,
+  startZ: -200,
+} as const;
+
+export const TRAFFIC = {
+  activeCarsPc: 10,
+  activeCarsPhone: 6,
+  bodaCount: 3,
+  matatuShare: 0.15,
+  spawnAheadMinM: 150,
+  spawnAheadMaxM: 200,
+  despawnBehindM: 100,
+  despawnAheadM: 300, // added: recycles cars that fall far ahead, so the pool can refill
+  spawnCooldownS: 0.4,
+  minGapM: 20,
+  followGain: 0.6,
+  accelMs2: 2,
+  brakeMs2: 4,
+  carSpeedKmh: [60, 100] as const,
+  matatuSpeedKmh: [70, 100] as const,
+  bodaSpeedKmh: [40, 70] as const,
+  bodaAccelMs2: 1.5,
+  bodaLateralMs: 1,
+  bodaLaneHoldS: [4, 8] as const,
+  bodaBandM: [0.4, 3.0] as const, // distance from the road centre line, on the left side
+  seed: 20261221,
+} as const;
+
+export const COLLISION = {
+  checkRadiusM: 20, // only traffic within this distance is tested (collisions-and-scoring.md)
+  hardHitKmh: 15, // 15 km/h and over is a hard hit (ends the run)
+  scrapePenalty: -20,
+  scrapeSpeedRetained: 0.5, // PROVISIONAL: speed kept after a scrape
+} as const;
+
+export const SCORING = {
+  checkpointBasePoints: 100,
+  checkpointPerSecondLeft: 5,
+  cleanPerSecond: 1,
+  distancePerPointM: 10,
+} as const;
+
+export const RUN = {
+  clockS: 480, // 8 minutes of sun time (GAME_DESIGN.md, starting value)
+  countdownS: 3, // D-024
+  checkpointCount: 6, // D-023
+  checkpointSpacingM: 500, // D-023
+  gateHalfWidthM: 4.2, // covers both lanes
+} as const;
+
+// Tuning for the placeholder dev readout is gone; the HUD (M2 temporary) replaces it.

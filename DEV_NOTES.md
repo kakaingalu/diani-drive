@@ -1,26 +1,30 @@
 # Dev notes - read first
 
 ## Current state
-- Milestone: M1 in progress. T-M1-01, 02, 03, 04 and 06 done. Only T-M1-05 (review) is left.
-- Playable in code: a box car on a flat grey ground with a chase camera, keyboard driving, fixed 60 Hz physics.
-- Checks: `npm run build`, `npm test` (23 pass), `npm run lint` and `format:check` clean.
-- Not verified: the game was not opened in a real browser. The builder sandbox could not install a browser. The dev server serves the page and the bundle compiles.
+- Milestone: M2 built (T-M2-01 to 05). M1 review (T-M1-05) is still open and needs a person to drive.
+- Playable: checkpoint run on a flat test road. Countdown, six gates, traffic, boda-bodas, scrapes and hard hits, R to restart.
+- Checks: `npm run build`, `npm test` (74 pass), `npm run lint`, `format:check` all clean.
+- Not verified in a browser (no browser in the build sandbox). Logic is covered by tests; the Babylon side is untested.
 
 ## Next task
-- T-M1-05 - review M1 against the spec. Needs you: run `npm install`, then `npm run dev`, drive for 5 minutes, and report what feels wrong. The reviewer then checks the car against car.md.
+- T-M1-05 - review M1 and M2 by driving for 5 minutes (`npm run dev`). Report what feels wrong. Then M3 (real Diani road).
 
-## Prototype defaults in use (replace later with real values)
-- D-062 PROVISIONAL (not yet approved): reverse 15 km/h, reverse accel 2 m/s2, handbrake decel 5 m/s2. Set in src/core/settings.ts.
-- D-029 HDRI default (bake-off, T-M4-00)
-- D-030 and D-021 road limits 50 and 100 km/h (verify, T-REL-01)
-- D-031 and D-022 centre point, provisional (exact pin, T-REL-02)
+## Implementation choices (not in the spec, review later)
+- Impact speed = the player's speed, not the closing speed.
+- Scrape keeps 50 percent speed (COLLISION.scrapeSpeedRetained, PROVISIONAL).
+- Traffic also despawns 300 m ahead (TRAFFIC.despawnAheadM), so the pool recycles.
+- Road is straight along +z for M2. Lanes at x = -1.6 and +1.6. Real road in M3.
+- Traffic speeds 60 to 100 km/h. The 50 km/h built-up limit (D-021) is not applied until M3.
+- Run score is not floored at zero. Scrapes can push it negative.
+- PlayerCar split: pure controller in vehicles/playerCar.ts, Babylon mesh in vehicles/playerCarView.ts. Keeps the run rules testable in Node.
+- Strings and the HUD were built early (T-M7-07 partly). Full menus still M7.
+- PROVISIONAL values from docs/GAP_REVIEW.md still pending approval: D-062 (reverse and handbrake), D-063 (phone character budget), D-067 (coin event removed; missions.ts still an empty file).
 
 ## Known issues
-- Bundle is about 7.3 MB (1.6 MB gzip) because Babylon is imported whole. Fine for the 30 MB budget. Switch to subpath imports before M7 (T-M7-06).
-- Handbrake has no slide yet (car.md: slide is M2 or later).
-- Speed readout is temporary (remove in M7).
-- Placeholder tests excluded in vitest.config.ts: checkpoints, collisions, scoring, osmLoader, storage.
-- Gap review proposals D-059 to D-067 are awaiting approval (docs/GAP_REVIEW.md).
+- Visual check not done. Run `npm run dev` and check the car, traffic, gates and HUD before trusting M2.
+- Bundle about 7.3 MB (1.6 MB gzip), whole Babylon imported. Fine for 30 MB; trim before M7.
+- Handbrake has no slide yet (M2 or later per car.md).
+- Vitest excludes checkpoints, osmLoader and storage tests until M3 and M7.
 
 ## Handoff rule
 At the end of every session, rewrite "Current state" and "Next task". Keep this file under 40 lines.

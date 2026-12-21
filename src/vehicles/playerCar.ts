@@ -1,7 +1,6 @@
-// The player's car: a placeholder box for M1 (T-M1-03). Model comes in M5.
-import { Color3, MeshBuilder, Scene, StandardMaterial, Mesh } from '@babylonjs/core';
+// The player's car as a pure controller: state, physics, push-out and halt. No Babylon here,
+// so the run rules can be tested in Node. The mesh lives in playerCarView.ts.
 import { CONTROLS, type CarSpec } from '../core/settings';
-import type { InputState } from '../core/input';
 import { clamp } from '../utils/math';
 import {
   createVehicleState,
@@ -10,52 +9,76 @@ import {
   type VehicleState,
 } from './vehiclePhysics';
 
-// Reads held actions into the physics input. Steering uses sensitivity (D-037).
-export function driveInputFrom(input: InputState): DriveInput {
+export interface Controls {
+  readonly throttle: number;
+  readonly brake: boolean;
+  readonly handbrake: boolean;
+  readonly steerTarget: number;
+}
+
+export const NO_CONTROLS: Controls = {
+  throttle: 0,
+  brake: false,
+  handbrake: false,
+  steerTarget: 0,
+};
+
+// Reads held keys into physics input. Steering uses sensitivity (D-037).
+export function toDriveInput(controls: Controls): DriveInput {
   return {
-    throttle: input.isHeld('accelerate') ? 1 : 0,
-    brake: input.isHeld('brake'),
-    handbrake: input.isHeld('handbrake'),
-    steerTarget: clamp(input.steerTarget() * CONTROLS.steerSensitivity, -1, 1),
+    throttle: controls.throttle,
+    brake: controls.brake,
+    handbrake: controls.handbrake,
+    steerTarget: clamp(controls.steerTarget * CONTROLS.steerSensitivity, -1, 1),
   };
 }
 
-export class PlayerCar {
-  readonly mesh: Mesh;
-  private state: VehicleState = createVehicleState();
+export class PlayerCarController {
+  private state: VehicleState;
 
   constructor(
-    scene: Scene,
     private readonly spec: CarSpec,
+    startX: number,
+    startZ: number,
+    startHeading = 0,
   ) {
-    this.mesh = MeshBuilder.CreateBox(
-      `player-${spec.id}`,
-      { width: spec.widthM, height: spec.heightM, depth: spec.lengthM },
-      scene,
-    );
-    // Box sits on the ground: its centre is half its height up.
-    this.mesh.position.y = spec.heightM / 2;
-    const mat = new StandardMaterial(`player-${spec.id}-mat`, scene);
-    mat.diffuseColor = new Color3(0.82, 0.82, 0.8);
-    // Babylon's Material typings do not match class identity; the assignment is correct at runtime.
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
-    this.mesh.material = mat;
-    this.sync();
+    this.state = createVehicleState(startX, startZ, startHeading);
   }
 
   get snapshot(): VehicleState {
     return this.state;
   }
 
-  update(input: DriveInput, dt: number): void {
-    this.state = stepVehicle(this.state, input, this.spec, dt, CONTROLS.steerEaseSeconds);
-    this.sync();
+  get kmh(): number {
+    return Math.abs(this.state.speed) * 3.6;
   }
 
-  private sync(): void {
-    this.mesh.position.x = this.state.x;
-    this.mesh.position.z = this.state.z;
-    this.mesh.position.y = this.spec.heightM / 2;
-    this.mesh.rotation.y = this.state.heading;
+  update(controls: Controls, dt: number): void {
+    this.state = stepVehicle(
+      this.state,
+      toDriveInput(controls),
+      this.spec,
+      dt,
+      CONTROLS.steerEaseSeconds,
+    );
+  }
+
+  // Moves the car out of an overlap. Used for scrapes so the car does not stay inside a box.
+  nudge(dx: number, dz: number): void {
+    this.state = { ...this.state, x: this.state.x + dx, z: this.state.z + dz };
+  }
+
+  // Scales forward speed (a scrape costs speed; see COLLISION.scrapeSpeedRetained).
+  scaleSpeed(factor: number): void {
+    this.state = { ...this.state, speed: this.state.speed * factor };
+  }
+
+  // Stops the car dead (hard hit, run over).
+  halt(): void {
+    this.state = { ...this.state, speed: 0 };
+  }
+
+  reset(startX: number, startZ: number, startHeading = 0): void {
+    this.state = createVehicleState(startX, startZ, startHeading);
   }
 }

@@ -1,3 +1,11 @@
-// PLACEHOLDER - device check and quality presets
-// Built in: M7 T-M7-04 | Spec: docs/systems/app-flow-and-settings.md
-export {};
+// Device checks used to pick sensible counts. Full quality presets come in M4/M7.
+import { TRAFFIC } from './settings';
+
+// Touch-first devices (phones and tablets) report a coarse pointer.
+export function isPhoneLike(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+}
+
+export function trafficCarSlots(): number {
+  return isPhoneLike() ? TRAFFIC.activeCarsPhone : TRAFFIC.activeCarsPc;
+}

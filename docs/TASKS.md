@@ -14,12 +14,12 @@ Each task names its role (docs/roles/) and the system file it follows.
 - T-M1-05 [NEXT] Review M1 against the spec. Role: reviewer. Needs a person to run `npm run dev` and drive for 5 minutes; the builder could not open a browser here.
 - T-M1-06 [DONE] ESLint, Prettier, pinned dependencies, lock file committed (D-055). Role: builder.
 
-## M2 - Traffic and collisions - TODO
-- T-M2-01 Traffic spawner in left lanes, pooled. Role: builder. Follows: traffic.md
-- T-M2-02 Overlap collision check every frame. Role: builder. Follows: collisions-and-scoring.md
-- T-M2-03 Checkpoint run loop and scoring. Role: builder. Follows: collisions-and-scoring.md
-- T-M2-04 Tests for collisions and scoring. Role: debugger.
-- T-M2-05 Boda-boda motorbikes in traffic, lane-filtering, same contact rules as cars (D-043). Role: builder. Follows: traffic.md
+## M2 - Traffic and collisions - DONE (review with M1)
+- T-M2-01 [DONE] Traffic spawner in left lanes, pooled. Role: builder. Follows: traffic.md
+- T-M2-02 [DONE] Overlap collision check every frame. Role: builder. Follows: collisions-and-scoring.md
+- T-M2-03 [DONE] Checkpoint run loop and scoring (gates on the flat test road; real gates in M3). Role: builder. Follows: collisions-and-scoring.md
+- T-M2-04 [DONE] Tests for collisions and scoring. Role: debugger (written by the builder; a separate debugger pass is still open).
+- T-M2-05 [DONE] Boda-boda motorbikes in traffic, lane-filtering, same contact rules as cars (D-043). Role: builder. Follows: traffic.md
 
 ## M3 - Diani road layout - TODO
 - T-M3-01 Set the centre point and fetch the OSM extract. Role: asset-helper. Follows: WORLD_DIANI.md
