@@ -1,8 +1,48 @@
-# PLACEHOLDER - enabled in M8 (deploy-web) / M9 (build-desktop). Spec: docs/TASKS.md
-name: placeholder-deploy-web
-on: workflow_dispatch
+name: Deploy Diani Drive to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: diani-drive-cloudflare-production
+  cancel-in-progress: true
+
 jobs:
-  placeholder:
+  build-and-deploy:
+    name: Build and deploy production site
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Placeholder - not built yet"
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Verify build output
+        run: test -s dist/index.html
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=diani-drive --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
