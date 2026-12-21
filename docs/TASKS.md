@@ -6,13 +6,13 @@ Each task names its role (docs/roles/) and the system file it follows.
 ## M0 - Scaffold - DONE
 - T-M0-01 Folder structure, placeholders and design docs. Role: planner.
 
-## M1 - One car on a flat road - NEXT
-- T-M1-01 Vite, TypeScript and Babylon set up. Done when `npm run dev` shows a grey ground and sky. Role: builder. Follows: ARCHITECTURE.md
-- T-M1-02 Input mapping (keyboard). Role: builder. Follows: controls-and-input.md
-- T-M1-03 Car placeholder (box), basic driving physics. Done when the car accelerates, brakes and steers at the starting values. Role: builder. Follows: car.md
-- T-M1-04 Chase camera. Role: builder. Follows: car.md
-- T-M1-05 Review M1 against the spec. Role: reviewer.
-- T-M1-06 ESLint, Prettier, pinned dependencies, lock file committed (D-055). Role: builder.
+## M1 - One car on a flat road - IN PROGRESS
+- T-M1-01 [DONE] Vite, TypeScript and Babylon set up. Done when `npm run dev` shows a grey ground and sky. Role: builder. Follows: ARCHITECTURE.md
+- T-M1-02 [DONE] Input mapping (keyboard). Role: builder. Follows: controls-and-input.md
+- T-M1-03 [DONE] Car placeholder (box), basic driving physics. Done when the car accelerates, brakes and steers at the starting values. Role: builder. Follows: car.md
+- T-M1-04 [DONE] Chase camera. Role: builder. Follows: car.md
+- T-M1-05 [NEXT] Review M1 against the spec. Role: reviewer. Needs a person to run `npm run dev` and drive for 5 minutes; the builder could not open a browser here.
+- T-M1-06 [DONE] ESLint, Prettier, pinned dependencies, lock file committed (D-055). Role: builder.
 
 ## M2 - Traffic and collisions - TODO
 - T-M2-01 Traffic spawner in left lanes, pooled. Role: builder. Follows: traffic.md

@@ -5,3 +5,7 @@ desktop/out/
 .env
 *.log
 .DS_Store
+coverage/
+.vite/
+*.tsbuildinfo
+desktop/node_modules/
