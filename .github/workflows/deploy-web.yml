@@ -1,0 +1,8 @@
+# PLACEHOLDER - enabled in M8 (deploy-web) / M9 (build-desktop). Spec: docs/TASKS.md
+name: placeholder-deploy-web
+on: workflow_dispatch
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Placeholder - not built yet"

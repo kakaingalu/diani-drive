@@ -1,0 +1,79 @@
+# Tasks
+
+Status: DONE, NEXT, TODO, BLOCKED. Only one task is NEXT at a time.
+Each task names its role (docs/roles/) and the system file it follows.
+
+## M0 - Scaffold - DONE
+- T-M0-01 Folder structure, placeholders and design docs. Role: planner.
+
+## M1 - One car on a flat road - NEXT
+- T-M1-01 Vite, TypeScript and Babylon set up. Done when `npm run dev` shows a grey ground and sky. Role: builder. Follows: ARCHITECTURE.md
+- T-M1-02 Input mapping (keyboard). Role: builder. Follows: controls-and-input.md
+- T-M1-03 Car placeholder (box), basic driving physics. Done when the car accelerates, brakes and steers at the starting values. Role: builder. Follows: car.md
+- T-M1-04 Chase camera. Role: builder. Follows: car.md
+- T-M1-05 Review M1 against the spec. Role: reviewer.
+- T-M1-06 ESLint, Prettier, pinned dependencies, lock file committed (D-055). Role: builder.
+
+## M2 - Traffic and collisions - TODO
+- T-M2-01 Traffic spawner in left lanes, pooled. Role: builder. Follows: traffic.md
+- T-M2-02 Overlap collision check every frame. Role: builder. Follows: collisions-and-scoring.md
+- T-M2-03 Checkpoint run loop and scoring. Role: builder. Follows: collisions-and-scoring.md
+- T-M2-04 Tests for collisions and scoring. Role: debugger.
+- T-M2-05 Boda-boda motorbikes in traffic, lane-filtering, same contact rules as cars (D-043). Role: builder. Follows: traffic.md
+
+## M3 - Diani road layout - TODO
+- T-M3-01 Set the centre point and fetch the OSM extract. Role: asset-helper. Follows: WORLD_DIANI.md
+- T-M3-02 Road builder from OSM data. Role: builder. Follows: road-and-map.md
+- T-M3-03 Junctions and murram side roads. Role: builder. Follows: road-and-map.md
+- T-M3-04 Extract bus and stop nodes from OSM into public/data/matatu-stands.json. Role: builder. Follows: traffic.md (D-014)
+- T-M3-05 User reviews the stands on the map and adds missing ones. Role: user, recorded by asset-helper.
+- T-M3-06 Place six checkpoints (about 500 m apart) and the start point on the real route. Role: builder. Follows: collisions-and-scoring.md (D-023, D-024)
+- T-M3-07 Pothole and patch decals with camera bump (D-045). Role: builder. Follows: world-life.md
+- T-M3-08 Checkpoint gate tests: front counts, back does not. Role: debugger. Follows: QA.md
+
+## M4 - Environment and look - TODO
+- T-M4-00 HDRI bake-off: three 2K sunset candidates in one scene, screenshots compared, one chosen and logged as D-015. Role: reviewer with user. Follows: VISUAL_STYLE.md
+- T-M4-01 Sunset HDRI, sun, soft shadows. Role: builder. Follows: environment.md
+- T-M4-02 Post-processing and colour grade. Role: builder. Follows: VISUAL_STYLE.md
+- T-M4-03 Sea and beach. Role: builder. Follows: environment.md
+- T-M4-04 Look check against reference photos. Role: reviewer. Follows: VISUAL_STYLE.md
+
+## M5 - Props and buildings - TODO
+- T-M5-01 Seeded palm and bush placement, instanced. Role: builder. Follows: road-and-map.md
+- T-M5-02 Buildings from OSM with PBR materials. Role: builder. Follows: road-and-map.md
+- T-M5-03 Import pickup model (D-019), remove badges, set LOD. Role: asset-helper, then builder. Follows: car.md
+- T-M5-04 Saloon model and second roster entry (D-019, D-020). Role: asset-helper, then builder. Follows: car.md
+- T-M5-05 Props and solid or visual rules, signs (world-life.md). Role: builder.
+- T-M5-06 Animals: goats, chickens, dogs, step aside (D-044). Role: builder. Follows: world-life.md
+
+## M6 - NPCs - TODO
+- T-M6-01 NPC import with idle and walk. Role: builder. Follows: npc.md
+- T-M6-02 Crowd spawner, pooling, culling, behaviours. Role: builder. Follows: npc.md
+
+## M7 - HUD, menus, audio, touch - TODO
+- T-M7-01 HUD and menus. Role: builder. Follows: hud-and-menus.md
+- T-M7-02 Audio. Role: builder. Follows: audio.md
+- T-M7-03 Touch controls. Role: builder. Follows: controls-and-input.md
+- T-M7-04 App flow: loading, title, pause, results, settings, credits, errors. Role: builder. Follows: app-flow-and-settings.md
+- T-M7-05 Saves and settings storage, with corrupt-save fallback. Role: builder. Follows: app-flow-and-settings.md
+- T-M7-06 Loading order and progress bar, first load under 30 MB (D-048). Role: builder
+- T-M7-07 All text in strings.ts, English (D-034). Role: builder
+- T-M7-08 First-run tutorial (D-040). Role: builder. Follows: app-flow-and-settings.md
+
+## M8 - Web release - TODO
+- T-M8-01 GitHub Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
+- T-M8-02 Cross-browser and device test pass (QA.md). Role: reviewer
+- T-M8-03 Credits screen checked against assets/licences/. Role: asset-helper
+
+## M9 - Desktop build - TODO
+- T-M9-01 Electron wrapper around dist/. Role: builder. Follows: ARCHITECTURE.md
+
+## M10 - On foot (later, not in v1) - TODO
+- T-M10-01 Decide after M9 whether to build on-foot play (D-026). Role: planner. Follows: GAME_DESIGN.md
+
+## Release - TODO (before any public link)
+- T-REL-01 Verify road speed limits on the posted signs (D-030). Role: user.
+- T-REL-02 Send the exact centre pin (D-031). Role: user, then builder.
+- T-REL-03 Full licence audit (D-008). Role: asset-helper.
+- T-REL-04 Swahili strings, checked by a Swahili speaker (D-034). Optional. Role: user, then builder.
+- T-REL-05 Crowd review by people from Diani (CONTENT_GUIDELINES.md). Role: user.
