@@ -2,7 +2,7 @@ import { Engine, Scene } from '@babylonjs/core';
 import { attachKeyboard, InputState } from './core/input';
 import { FixedStepLoop } from './core/loop';
 import { PICKUP, ROAD, TRAFFIC } from './core/settings';
-import { trafficCarSlots } from './core/quality';
+import { defaultPreset, trafficCarSlots } from './core/quality';
 import { readControls, RunSession } from './gameplay/runSession';
 import { Route } from './gameplay/route';
 import { buildRoute, roadPieces, straightRoadPieces, type RoadPiece } from './world/map/roads';
@@ -12,6 +12,11 @@ import { ChaseCamera } from './vehicles/chaseCamera';
 import { PlayerCarView } from './vehicles/playerCarView';
 import { TrafficView } from './vehicles/trafficVisuals';
 import { Hud } from './ui/hud';
+import { SunRig } from './world/environment/lighting';
+import { applySky } from './world/environment/sky';
+import { applyHaze, applyPostFx } from './world/environment/postfx';
+import { createCoast } from './world/environment/coast';
+import { sunElevationDeg, sunState } from './world/environment/sun';
 
 interface LoadedMap {
   readonly route: Route;
@@ -73,12 +78,23 @@ async function start(): Promise<void> {
   const scene = new Scene(engine);
 
   const session = new RunSession(map.route, TRAFFIC.seed, trafficCarSlots(), TRAFFIC.bodaCount);
-  createWorld(scene, map.roads, session.gates);
+  const receivers = createWorld(scene, map.roads, session.gates);
 
   const playerView = new PlayerCarView(scene, PICKUP);
   const trafficView = new TrafficView(scene, session.traffic.cars);
   const chase = new ChaseCamera(scene);
   scene.activeCamera = chase.camera;
+
+  // Environment: sun and shadows, sky, haze, coast and post-processing (M4).
+  const preset = defaultPreset();
+  const sun = new SunRig(scene, preset);
+  sun.addCaster(playerView.mesh);
+  for (const r of receivers) sun.addReceiver(r);
+  for (const body of trafficView.bodyMeshes) sun.addCaster(body);
+  const sky = await applySky(scene);
+  applyHaze(scene);
+  createCoast(scene, map.route);
+  applyPostFx(scene, chase.camera, preset);
 
   const hud = new Hud(element('hud'), element('result'));
   session.bus.on('run:ended', (summary) => {
@@ -103,6 +119,8 @@ async function start(): Promise<void> {
     playerView.sync(session.player.snapshot);
     trafficView.sync(session.traffic.cars);
     chase.update(session.player.snapshot, frameDt);
+    sun.update(sunState(sunElevationDeg(session.run.snapshot.clockS)));
+    sky.follow(chase.camera.position);
     hud.update(session.snapshot);
     scene.render();
   });

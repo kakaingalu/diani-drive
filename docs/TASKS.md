@@ -31,12 +31,12 @@ Each task names its role (docs/roles/) and the system file it follows.
 - T-M3-07 [TODO] Pothole and patch decals with camera bump (D-045). Role: builder. Follows: world-life.md
 - T-M3-08 [DONE] Checkpoint gate tests on the route: front counts, back does not, off-road does not. Role: debugger. Follows: QA.md
 
-## M4 - Environment and look - TODO
-- T-M4-00 HDRI bake-off: three 2K sunset candidates in one scene, screenshots compared, one chosen and logged as D-015. Role: reviewer with user. Follows: VISUAL_STYLE.md
-- T-M4-01 Sunset HDRI, sun, soft shadows. Role: builder. Follows: environment.md
-- T-M4-02 Post-processing and colour grade. Role: builder. Follows: VISUAL_STYLE.md
-- T-M4-03 Sea and beach. Role: builder. Follows: environment.md
-- T-M4-04 Look check against reference photos. Role: reviewer. Follows: VISUAL_STYLE.md
+## M4 - Environment and look - IN PROGRESS (code done; look needs you)
+- T-M4-00 [USER, NOT STARTED] HDRI bake-off: three 2K sunset candidates (Poly Haven, CC0), screenshots compared, one chosen and logged as D-015. Put the chosen file at public/hdri/sunset_2k.hdr. Role: reviewer with user. Follows: VISUAL_STYLE.md
+- T-M4-01 [DONE in code] Sun path (25 to 0 degrees over the clock, 245 degree azimuth), cascaded soft shadows, sky (HDRI if present, else gradient dome). Role: builder. Follows: environment.md
+- T-M4-02 [DONE in code] ACES tone mapping, warm grade, bloom on glints, light haze, AO on High. Each part fails soft. Role: builder. Follows: VISUAL_STYLE.md
+- T-M4-03 [PARTIAL] Beach and sea as placeholders (shore a fixed 140 m east of the road). Real coastline needs OSM coastline data. Water surface is a plain PBR material. Role: builder. Follows: environment.md
+- T-M4-04 [USER, NOT STARTED] Look check against reference photos. Role: reviewer. Follows: VISUAL_STYLE.md
 
 ## M5 - Props and buildings - TODO
 - T-M5-01 Seeded palm and bush placement, instanced. Role: builder. Follows: road-and-map.md
@@ -61,7 +61,7 @@ Each task names its role (docs/roles/) and the system file it follows.
 - T-M7-08 First-run tutorial (D-040). Role: builder. Follows: app-flow-and-settings.md
 
 ## M8 - Web release - TODO
-- T-M8-01 GitHub Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
+- T-M8-01 Cloudflare Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
 - T-M8-02 Cross-browser and device test pass (QA.md). Role: reviewer
 - T-M8-03 Credits screen checked against assets/licences/. Role: asset-helper
 

@@ -44,6 +44,11 @@ export class TrafficView {
     }
   }
 
+  // Body meshes, for shadow casting.
+  get bodyMeshes(): readonly Mesh[] {
+    return this.bodies;
+  }
+
   sync(slots: readonly TrafficCar[]): void {
     slots.forEach((car, i) => {
       const body = this.bodies[i];

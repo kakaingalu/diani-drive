@@ -69,3 +69,14 @@
 - tools/fetch-osm.py (standard library only): downloads the extract and writes public/data/diani-osm.json and matatu-stands.draft.json. Tested on a fake file.
 - Regression test: every element id main.ts looks up must exist in index.html (the cause of the startup crash fixed in 991d1b5).
 - Tests: 92 passing.
+
+## M4 - Environment and look (2026-12-21, code done, look check pending)
+- Sun path: elevation 25 degrees at the start falling to 0 at sunset over the run clock. Azimuth 245 degrees (west-south-west, D-027). Colour warms and intensity drops with progress (world/environment/sun.ts).
+- Sun light with cascaded soft shadows, 150 m reach, shadows follow the sun. Cascades and map size by quality preset (lighting.ts).
+- Ambient light that cools slightly at dusk.
+- Sky: a sunset HDRI at public/hdri/sunset_2k.hdr is used if present (environment texture and skybox). Otherwise a horizon-coloured dome that follows the camera (sky.ts).
+- Post-processing: ACES tone mapping, warm highlights and cool shadows, bloom on glints only, FXAA, light exponential haze. SSAO on High only. Each part logs and continues if it fails (postfx.ts).
+- Quality presets Low, Medium and High from PERFORMANCE.md. Phones start Low, desktops Medium (core/quality.ts).
+- Beach, sea (shallow and deep) and foam along the east side of the route. Placeholder shoreline 140 m east of the road (coast.ts).
+- Dry grass ground and road shadows.
+- Tests: 99 passing, including the sun path and the preset table.
