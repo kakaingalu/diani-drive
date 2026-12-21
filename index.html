@@ -33,21 +33,44 @@
         touch-action: none;
       }
 
-      #debug {
+      #hud {
         position: fixed;
-        top: 12px;
-        left: 12px;
+        top: 16px;
+        left: 16px;
         z-index: 2;
+        max-width: calc(100vw - 32px);
+        padding: 10px 14px;
+        border: 1px solid rgb(255 255 255 / 16%);
+        border-radius: 10px;
         color: #fff;
-        font: 12px/1.4 ui-monospace, monospace;
-        pointer-events: none;
+        background: rgb(16 20 24 / 78%);
+        font: 600 14px/1.5 system-ui, sans-serif;
         text-shadow: 0 1px 3px #000;
+        pointer-events: none;
+      }
+
+      #result {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        display: grid;
+        place-content: center;
+        padding: 24px;
+        color: #fff;
+        background: rgb(16 20 24 / 88%);
+        text-align: center;
+        white-space: pre-line;
+        font: 600 18px/1.7 system-ui, sans-serif;
+      }
+
+      #result[hidden] {
+        display: none;
       }
 
       #fatal {
         position: fixed;
         inset: 0;
-        z-index: 3;
+        z-index: 4;
         display: grid;
         place-items: center;
         padding: 24px;
@@ -63,7 +86,8 @@
   </head>
   <body>
     <canvas id="game" aria-label="Diani Drive game"></canvas>
-    <div id="debug" aria-live="polite"></div>
+    <div id="hud" aria-live="polite">Starting Diani Drive…</div>
+    <div id="result" role="status" hidden></div>
     <div id="fatal" role="alert" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
