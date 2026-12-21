@@ -1,6 +1,6 @@
 // Babylon meshes for the traffic pool. One body and one tail-light mesh per slot, created once.
 import { Color3, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
-import { KIND_SPECS, headingOf, type TrafficCar } from './trafficCar';
+import { KIND_SPECS, type TrafficCar } from './trafficCar';
 
 const PALETTE = [
   new Color3(0.92, 0.9, 0.86), // whitewash
@@ -53,7 +53,7 @@ export class TrafficView {
       if (!car.active) return;
 
       const spec = KIND_SPECS[car.kind];
-      const h = headingOf(car.dir);
+      const h = car.heading;
       body.scaling = new Vector3(spec.widthM, spec.heightM, spec.lengthM);
       body.position = new Vector3(car.x, spec.heightM / 2, car.z);
       body.rotation.y = h;

@@ -59,15 +59,13 @@ export const CHASE_CAMERA = {
   followLerpPerSecond: 8,
 } as const;
 
-// Road layout for M2 (flat test road). Real layout arrives in M3.
-// Travel direction is +z for the forward lane and -z for the oncoming lane; left-hand traffic (D-007).
+// Road layout. Lanes sit to the LEFT of travel (left-hand traffic, D-007).
+// The route comes from the OSM extract in M3, or a flat test road if the extract is missing.
 export const ROAD = {
   laneWidthM: 3.2,
   halfWidthM: 3.2, // two lanes
-  forwardLaneX: -1.6,
-  oncomingLaneX: 1.6,
-  lengthM: 4000,
-  startZ: -200,
+  laneOffsetM: 1.6, // lane centre, left of the route centre line
+  fallbackLengthM: 3400, // flat test road used when no OSM extract is present
 } as const;
 
 export const TRAFFIC = {
@@ -90,7 +88,7 @@ export const TRAFFIC = {
   bodaAccelMs2: 1.5,
   bodaLateralMs: 1,
   bodaLaneHoldS: [4, 8] as const,
-  bodaBandM: [0.4, 3.0] as const, // distance from the road centre line, on the left side
+  bodaBandM: [0.4, 3.0] as const, // metres left of the route centre line
   seed: 20261221,
 } as const;
 

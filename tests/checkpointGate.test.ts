@@ -1,9 +1,10 @@
+// Straight-route gate crossings (the flat test road, and the M2 behaviour kept as a regression).
 import { describe, expect, it } from 'vitest';
 import { buildGates, gateCrossed, type Gate } from '../src/gameplay/checkpoints';
 
-const gate: Gate = { id: 0, x: 0, z: 500, halfWidthM: 4.2 };
+const gate: Gate = { id: 0, x: 0, z: 500, tx: 0, tz: 1, halfWidthM: 4.2 };
 
-describe('gate crossing', () => {
+describe('straight gate crossing', () => {
   it('counts a crossing from the front', () => {
     expect(gateCrossed(gate, { x: -1.6, z: 499 }, { x: -1.6, z: 501 })).toBe(true);
   });

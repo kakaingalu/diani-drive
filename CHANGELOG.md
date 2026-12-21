@@ -58,3 +58,14 @@
 - Event bus (car:crashed, checkpoint:reached, run:ended) for later audio and UI.
 - Temporary text HUD and results panel. Strings collected in src/ui/strings.ts (D-034). Full menus remain in M7.
 - Tests: 74 passing, covering collisions, scoring, gates, the run rules, traffic, random and whole-run scenarios.
+
+## M3 - Diani road layout (2026-12-21, code done, data run pending)
+- Route model: arc-length polyline with position, heading and nearest-point projection (gameplay/route.ts).
+- OSM reader with runtime shape checks (world/map/osmLoader.ts). Projection: east is +x (the sea side), north is +z, in metres around the centre.
+- Road builder: joins the ways named "Diani Beach Road" by shared nodes into one route, north to south (D-024). Falls back to the flat road if it cannot.
+- Road strips for tarmac and murram (surface tags or highway=track), widths from lanes or defaults. Solid centre line on wide tarmac.
+- Traffic now runs on the route by arc length, in the lane to the left of travel. Oncoming cars use the other side. Boda-bodas use lateral offsets.
+- Checkpoint gates on the route, with a crossing test that works on bends. The run start is at the north end of the route, left lane.
+- tools/fetch-osm.py (standard library only): downloads the extract and writes public/data/diani-osm.json and matatu-stands.draft.json. Tested on a fake file.
+- Regression test: every element id main.ts looks up must exist in index.html (the cause of the startup crash fixed in 991d1b5).
+- Tests: 92 passing.

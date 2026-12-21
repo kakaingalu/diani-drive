@@ -1,5 +1,5 @@
-// M2 world: flat ground, a two-lane test road, and checkpoint gate markers.
-// Real Diani layout arrives in M3 (road-and-map.md).
+// World meshes: ground, road strips from the route data, and checkpoint gate markers.
+// M3: roads come from the OSM extract (roads.ts). Junction rounding and dashes come later.
 import {
   Color3,
   Color4,
@@ -9,52 +9,88 @@ import {
   StandardMaterial,
   Vector3,
 } from '@babylonjs/core';
-import { ROAD } from '../core/settings';
 import type { Gate } from '../gameplay/checkpoints';
+import type { Point } from '../gameplay/route';
+import type { RoadPiece } from './map/roads';
 
-function solid(scene: Scene, name: string, rgb: [number, number, number]): StandardMaterial {
+const COLOURS = {
+  ground: [0.55, 0.55, 0.55],
+  tarmac: [0.23, 0.24, 0.25], // #3A3D40
+  murram: [0.65, 0.35, 0.23], // #A65A3A
+  centre: [0.9, 0.9, 0.86],
+  gate: [0.96, 0.7, 0.51], // #F4B183
+} as const;
+
+function material(
+  scene: Scene,
+  name: string,
+  rgb: readonly [number, number, number],
+): StandardMaterial {
   const mat = new StandardMaterial(name, scene);
   mat.diffuseColor = new Color3(rgb[0], rgb[1], rgb[2]);
   mat.specularColor = new Color3(0, 0, 0);
+  mat.backFaceCulling = false;
   return mat;
 }
 
-export function createWorld(scene: Scene, gates: readonly Gate[]): void {
+// A flat strip of `widthM` along a polyline at height y.
+function strip(
+  scene: Scene,
+  name: string,
+  pts: readonly Point[],
+  widthM: number,
+  y: number,
+  mat: StandardMaterial,
+): void {
+  if (pts.length < 2) return;
+  const left: Vector3[] = [];
+  const right: Vector3[] = [];
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)] ?? p;
+    const b = pts[Math.min(pts.length - 1, i + 1)] ?? p;
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const len = Math.hypot(dx, dz) || 1;
+    // Left normal of the direction (dx, dz) is (-dz, dx) / len, matching leftNormal() in route.ts.
+    const nx = (-dz / len) * (widthM / 2);
+    const nz = (dx / len) * (widthM / 2);
+    left.push(new Vector3(p.x + nx, y, p.z + nz));
+    right.push(new Vector3(p.x - nx, y, p.z - nz));
+  });
+  const mesh = MeshBuilder.CreateRibbon(name, { pathArray: [left, right] }, scene);
+  mesh.material = mat;
+}
+
+export function createWorld(
+  scene: Scene,
+  roads: readonly RoadPiece[],
+  gates: readonly Gate[],
+): void {
   scene.clearColor = new Color4(0.62, 0.7, 0.8, 1);
 
   const light = new HemisphericLight('sky', new Vector3(0, 1, 0), scene);
   light.intensity = 1.1;
 
-  const ground = MeshBuilder.CreateGround('ground', { width: 2000, height: 2000 }, scene);
-  ground.material = solid(scene, 'groundMat', [0.55, 0.55, 0.55]);
+  const ground = MeshBuilder.CreateGround('ground', { width: 6000, height: 6000 }, scene);
+  ground.material = material(scene, 'groundMat', COLOURS.ground);
 
-  // Tarmac strip, raised a hair above the ground to avoid flicker.
-  const roadLength = ROAD.lengthM;
-  const road = MeshBuilder.CreateGround(
-    'road',
-    { width: ROAD.halfWidthM * 2, height: roadLength },
-    scene,
-  );
-  road.position = new Vector3(0, 0.02, ROAD.startZ + roadLength / 2);
-  road.material = solid(scene, 'tarmac', [0.23, 0.24, 0.25]);
+  const tarmac = material(scene, 'tarmac', COLOURS.tarmac);
+  const murram = material(scene, 'murram', COLOURS.murram);
+  const centre = material(scene, 'centreLine', COLOURS.centre);
 
-  // Centre line: one solid line for M2. Dashes come with the real road in M3.
-  const centre = MeshBuilder.CreateBox(
-    'centre',
-    { width: 0.12, height: 0.03, depth: roadLength },
-    scene,
-  );
-  centre.position = new Vector3(0, 0.05, ROAD.startZ + roadLength / 2);
-  centre.material = solid(scene, 'centreLine', [0.9, 0.9, 0.86]);
+  roads.forEach((road, i) => {
+    const mat = road.kind === 'murram' ? murram : tarmac;
+    strip(scene, `road-${i}`, road.points, road.widthM, road.kind === 'murram' ? 0.03 : 0.02, mat);
+    if (road.kind === 'tarmac' && road.widthM >= 6) {
+      // Solid centre line on the wider tarmac roads. Dashes come with the junction work.
+      strip(scene, `centre-${i}`, road.points, 0.12, 0.05, centre);
+    }
+  });
 
-  // Gate markers: a thin bar across the road at each checkpoint.
   gates.forEach((gate, i) => {
-    const bar = MeshBuilder.CreateBox(
-      `gate-${i}`,
-      { width: gate.halfWidthM * 2, height: 0.1, depth: 0.4 },
-      scene,
-    );
+    const bar = MeshBuilder.CreateBox(`gate-${i}`, { width: 8.4, height: 0.1, depth: 0.4 }, scene);
     bar.position = new Vector3(gate.x, 0.3, gate.z);
-    bar.material = solid(scene, `gate-mat-${i}`, [0.96, 0.7, 0.51]);
+    bar.rotation.y = Math.atan2(gate.tx, gate.tz) + Math.PI / 2;
+    bar.material = material(scene, `gate-mat-${i}`, COLOURS.gate);
   });
 }

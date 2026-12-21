@@ -1,14 +1,46 @@
 import { Engine, Scene } from '@babylonjs/core';
 import { attachKeyboard, InputState } from './core/input';
 import { FixedStepLoop } from './core/loop';
-import { PICKUP, TRAFFIC } from './core/settings';
+import { PICKUP, ROAD, TRAFFIC } from './core/settings';
 import { trafficCarSlots } from './core/quality';
 import { readControls, RunSession } from './gameplay/runSession';
+import { Route } from './gameplay/route';
+import { buildRoute, roadPieces, straightRoadPieces, type RoadPiece } from './world/map/roads';
+import { parseOsm } from './world/map/osmLoader';
 import { createWorld } from './world/world';
 import { ChaseCamera } from './vehicles/chaseCamera';
 import { PlayerCarView } from './vehicles/playerCarView';
 import { TrafficView } from './vehicles/trafficVisuals';
 import { Hud } from './ui/hud';
+
+interface LoadedMap {
+  readonly route: Route;
+  readonly roads: RoadPiece[];
+  readonly source: 'osm' | 'flat';
+}
+
+function flatMap(reason: string): LoadedMap {
+  console.warn(`Using the flat test road: ${reason}`);
+  const route = Route.straight(ROAD.fallbackLengthM);
+  return { route, roads: straightRoadPieces(route), source: 'flat' };
+}
+
+// Loads the OSM extract (public/data/diani-osm.json). Any problem falls back to the flat road,
+// so the game always starts. Run tools/fetch-osm.py to create the file.
+async function loadMap(): Promise<LoadedMap> {
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}data/diani-osm.json`, {
+      cache: 'no-cache',
+    });
+    if (!res.ok) return flatMap(`HTTP ${res.status}`);
+    const data = parseOsm(await res.json());
+    const route = buildRoute(data);
+    if (!route) return flatMap('no Diani Beach Road in the extract');
+    return { route, roads: roadPieces(data), source: 'osm' };
+  } catch (err) {
+    return flatMap(String(err));
+  }
+}
 
 function showFatal(message: string): void {
   const el = document.getElementById('fatal');
@@ -24,7 +56,7 @@ function element(id: string): HTMLElement {
   return el;
 }
 
-function start(): void {
+async function start(): Promise<void> {
   const canvas = document.getElementById('game');
   if (!(canvas instanceof HTMLCanvasElement)) {
     showFatal('Missing game canvas.');
@@ -36,11 +68,12 @@ function start(): void {
     return;
   }
 
+  const map = await loadMap();
   const engine = new Engine(canvas, true, { stencil: true });
   const scene = new Scene(engine);
 
-  const session = new RunSession(TRAFFIC.seed, trafficCarSlots(), TRAFFIC.bodaCount);
-  createWorld(scene, session.gates);
+  const session = new RunSession(map.route, TRAFFIC.seed, trafficCarSlots(), TRAFFIC.bodaCount);
+  createWorld(scene, map.roads, session.gates);
 
   const playerView = new PlayerCarView(scene, PICKUP);
   const trafficView = new TrafficView(scene, session.traffic.cars);
@@ -55,13 +88,11 @@ function start(): void {
   const input = new InputState();
   attachKeyboard(window, input);
 
-  const restart = (): void => {
-    session.reset();
-    hud.hideResult();
-  };
-
   const loop = new FixedStepLoop((dt) => {
-    if (input.wasPressed('restart')) restart();
+    if (input.wasPressed('restart')) {
+      session.reset();
+      hud.hideResult();
+    }
     session.step(dt, readControls(input));
     input.endStep();
   });
@@ -69,11 +100,10 @@ function start(): void {
   engine.runRenderLoop(() => {
     const frameDt = engine.getDeltaTime() / 1000;
     loop.advance(frameDt);
-    const snap = session.snapshot;
     playerView.sync(session.player.snapshot);
     trafficView.sync(session.traffic.cars);
     chase.update(session.player.snapshot, frameDt);
-    hud.update(snap);
+    hud.update(session.snapshot);
     scene.render();
   });
 
@@ -82,9 +112,7 @@ function start(): void {
   });
 }
 
-try {
-  start();
-} catch (err: unknown) {
+start().catch((err: unknown) => {
   console.error(err);
   showFatal('Something went wrong starting the game. Reload the page to try again.');
-}
+});

@@ -1,9 +1,19 @@
-// Pooled traffic: fixed slots, reused, never created per spawn (PERFORMANCE.md).
-// Spawns ahead of the player, despawns behind it, keeps a gap to the car in front.
+// Pooled traffic on a route: fixed slots, reused, never created per spawn (PERFORMANCE.md).
+// Spawns ahead of the player along the route, despawns behind, keeps a gap to the car in front.
 import { ROAD, TRAFFIC } from '../core/settings';
+import type { Route } from '../gameplay/route';
 import type { Rng } from '../utils/random';
 import { kmhToMs } from '../utils/math';
-import { createSlot, stepBoda, stepCar, type TrafficCar, type VehicleKind } from './trafficCar';
+import {
+  createSlot,
+  placeOnRoute,
+  stepBoda,
+  stepCar,
+  type TrafficCar,
+  type VehicleKind,
+} from './trafficCar';
+
+const LANE_TOLERANCE_M = 0.5;
 
 export class TrafficSystem {
   readonly cars: TrafficCar[];
@@ -11,6 +21,7 @@ export class TrafficSystem {
 
   constructor(
     private rng: Rng,
+    private readonly route: Route,
     carSlots: number,
     bodaSlots: number,
   ) {
@@ -27,7 +38,8 @@ export class TrafficSystem {
   }
 
   // Advances every active vehicle, despawns, and tries one spawn per cooldown.
-  update(dt: number, playerZ: number): void {
+  // playerS is the player's arc length on the route.
+  update(dt: number, playerS: number): void {
     for (const car of this.cars) {
       if (!car.active) continue;
       if (car.pool === 'boda') {
@@ -35,15 +47,14 @@ export class TrafficSystem {
       } else {
         stepCar(car, this.leaderOf(car), dt);
       }
-      if (car.z < playerZ - TRAFFIC.despawnBehindM || car.z > playerZ + TRAFFIC.despawnAheadM) {
-        car.active = false;
-      }
+      placeOnRoute(car, this.route);
+      if (this.outOfRange(car, playerS)) car.active = false;
     }
 
     this.spawnCooldown -= dt;
     if (this.spawnCooldown <= 0) {
       this.spawnCooldown = TRAFFIC.spawnCooldownS;
-      this.trySpawn(playerZ);
+      this.trySpawn(playerS);
     }
   }
 
@@ -51,14 +62,24 @@ export class TrafficSystem {
     return this.cars.filter((c) => c.active);
   }
 
-  // Nearest car ahead of `car` in the same lane and direction (boda-bodas do not lead anything).
+  private outOfRange(car: TrafficCar, playerS: number): boolean {
+    return (
+      car.s < playerS - TRAFFIC.despawnBehindM ||
+      car.s > playerS + TRAFFIC.despawnAheadM ||
+      car.s < 0 ||
+      car.s > this.route.length
+    );
+  }
+
+  // Nearest car ahead of `car` in the same lane and direction. Boda-bodas do not lead anything.
   private leaderOf(car: TrafficCar): TrafficCar | null {
     let best: TrafficCar | null = null;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const other of this.cars) {
       if (!other.active || other === car || other.pool !== 'car') continue;
-      if (other.dir !== car.dir || Math.abs(other.x - car.x) > 0.5) continue;
-      const ahead = (other.z - car.z) * car.dir;
+      if (other.dir !== car.dir || Math.abs(other.lateral - car.lateral) > LANE_TOLERANCE_M)
+        continue;
+      const ahead = (other.s - car.s) * car.dir;
       if (ahead > 0 && ahead < bestDistance) {
         bestDistance = ahead;
         best = other;
@@ -67,18 +88,18 @@ export class TrafficSystem {
     return best;
   }
 
-  private trySpawn(playerZ: number): void {
+  private trySpawn(playerS: number): void {
     const freeCar = this.cars.find((c) => !c.active && c.pool === 'car');
-    if (freeCar) this.spawnCar(freeCar, playerZ);
+    if (freeCar) this.spawnCar(freeCar, playerS);
     const freeBoda = this.cars.find((c) => !c.active && c.pool === 'boda');
-    if (freeBoda && this.rng.chance(0.5)) this.spawnBoda(freeBoda, playerZ);
+    if (freeBoda && this.rng.chance(0.5)) this.spawnBoda(freeBoda, playerS);
   }
 
-  private spawnCar(car: TrafficCar, playerZ: number): void {
+  private spawnCar(car: TrafficCar, playerS: number): void {
     const dir: 1 | -1 = this.rng.chance(0.5) ? 1 : -1;
-    const x = dir === 1 ? ROAD.forwardLaneX : ROAD.oncomingLaneX;
-    const z = playerZ + this.rng.range(TRAFFIC.spawnAheadMinM, TRAFFIC.spawnAheadMaxM);
-    if (!this.clear(x, z)) return;
+    const s = playerS + this.rng.range(TRAFFIC.spawnAheadMinM, TRAFFIC.spawnAheadMaxM);
+    if (s < 0 || s > this.route.length) return;
+    if (!this.clear(s, dir)) return;
 
     const kind: VehicleKind = this.rng.chance(TRAFFIC.matatuShare)
       ? 'matatu'
@@ -86,17 +107,18 @@ export class TrafficSystem {
         ? 'hatch'
         : 'pickup';
     const [lo, hi] = kind === 'matatu' ? TRAFFIC.matatuSpeedKmh : TRAFFIC.carSpeedKmh;
-    this.activate(car, kind, dir, x, z, kmhToMs(this.rng.range(lo, hi)));
+    this.activate(car, kind, dir, s, ROAD.laneOffsetM, kmhToMs(this.rng.range(lo, hi)));
     car.paletteIndex = Math.floor(this.rng.next() * 6);
   }
 
-  private spawnBoda(car: TrafficCar, playerZ: number): void {
+  private spawnBoda(car: TrafficCar, playerS: number): void {
     const dir: 1 | -1 = this.rng.chance(0.5) ? 1 : -1;
-    const z = playerZ + this.rng.range(TRAFFIC.spawnAheadMinM, TRAFFIC.spawnAheadMaxM);
+    const s = playerS + this.rng.range(TRAFFIC.spawnAheadMinM, TRAFFIC.spawnAheadMaxM);
+    if (s < 0 || s > this.route.length) return;
     const [lo, hi] = TRAFFIC.bodaSpeedKmh;
-    const x = -dir * this.rng.range(TRAFFIC.bodaBandM[0], TRAFFIC.bodaBandM[1]);
-    this.activate(car, 'boda', dir, x, z, kmhToMs(this.rng.range(lo, hi)));
-    car.lateralTargetX = x;
+    const lateral = this.rng.range(TRAFFIC.bodaBandM[0], TRAFFIC.bodaBandM[1]);
+    this.activate(car, 'boda', dir, s, lateral, kmhToMs(this.rng.range(lo, hi)));
+    car.lateralTargetM = lateral;
     car.laneHoldS = 0;
   }
 
@@ -104,27 +126,29 @@ export class TrafficSystem {
     car: TrafficCar,
     kind: VehicleKind,
     dir: 1 | -1,
-    x: number,
-    z: number,
+    s: number,
+    lateral: number,
     targetMs: number,
   ): void {
     car.active = true;
     car.kind = kind;
     car.dir = dir;
-    car.x = x;
-    car.z = z;
+    car.s = s;
+    car.lateral = lateral;
     car.targetMs = targetMs;
     car.speedMs = targetMs * 0.8;
     car.braking = false;
+    placeOnRoute(car, this.route);
   }
 
-  // True when no active car in the same lane is too close to the spawn point.
-  private clear(x: number, z: number): boolean {
+  // True when no active car of the same direction and lane is too close to the spawn point.
+  private clear(s: number, dir: 1 | -1): boolean {
+    const need = TRAFFIC.minGapM + 10;
     for (const other of this.cars) {
       if (!other.active || other.pool !== 'car') continue;
-      if (Math.abs(other.x - x) > 0.5) continue;
-      const need = TRAFFIC.minGapM + 10;
-      if (Math.abs(other.z - z) < need) return false;
+      if (other.dir !== dir || Math.abs(other.lateral - ROAD.laneOffsetM) > LANE_TOLERANCE_M)
+        continue;
+      if (Math.abs(other.s - s) < need) return false;
     }
     return true;
   }

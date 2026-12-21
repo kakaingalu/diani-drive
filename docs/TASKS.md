@@ -21,15 +21,15 @@ Each task names its role (docs/roles/) and the system file it follows.
 - T-M2-04 [DONE] Tests for collisions and scoring. Role: debugger (written by the builder; a separate debugger pass is still open).
 - T-M2-05 [DONE] Boda-boda motorbikes in traffic, lane-filtering, same contact rules as cars (D-043). Role: builder. Follows: traffic.md
 
-## M3 - Diani road layout - TODO
-- T-M3-01 Set the centre point and fetch the OSM extract. Role: asset-helper. Follows: WORLD_DIANI.md
-- T-M3-02 Road builder from OSM data. Role: builder. Follows: road-and-map.md
-- T-M3-03 Junctions and murram side roads. Role: builder. Follows: road-and-map.md
-- T-M3-04 Extract bus and stop nodes from OSM into public/data/matatu-stands.json. Role: builder. Follows: traffic.md (D-014)
-- T-M3-05 User reviews the stands on the map and adds missing ones. Role: user, recorded by asset-helper.
-- T-M3-06 Place six checkpoints (about 500 m apart) and the start point on the real route. Role: builder. Follows: collisions-and-scoring.md (D-023, D-024)
-- T-M3-07 Pothole and patch decals with camera bump (D-045). Role: builder. Follows: world-life.md
-- T-M3-08 Checkpoint gate tests: front counts, back does not. Role: debugger. Follows: QA.md
+## M3 - Diani road layout - IN PROGRESS (code done, data run needed)
+- T-M3-01 [PARTIAL] Set the centre point and fetch the OSM extract. Script written: tools/fetch-osm.py (run it on your machine; the build sandbox cannot reach Overpass). Centre still provisional (D-022). Role: asset-helper. Follows: WORLD_DIANI.md
+- T-M3-02 [DONE in code, untested on real data] Road builder from OSM data: route chain, road strips. Role: builder. Follows: road-and-map.md
+- T-M3-03 [PARTIAL] Murram side roads done. Junction rounding and white give-way lines not done. Role: builder. Follows: road-and-map.md
+- T-M3-04 [DONE] Stop nodes extracted to public/data/matatu-stands.draft.json by the script. Copy to matatu-stands.json after review. Stop behaviour not built. Role: builder. Follows: traffic.md (D-014)
+- T-M3-05 [USER] Review the stands in public/data/matatu-stands.draft.json and add missing ones. Role: user, recorded by asset-helper.
+- T-M3-06 [DONE in code] Six checkpoints (500 m apart) and the start point on the route. Role: builder. Follows: collisions-and-scoring.md (D-023, D-024)
+- T-M3-07 [TODO] Pothole and patch decals with camera bump (D-045). Role: builder. Follows: world-life.md
+- T-M3-08 [DONE] Checkpoint gate tests on the route: front counts, back does not, off-road does not. Role: debugger. Follows: QA.md
 
 ## M4 - Environment and look - TODO
 - T-M4-00 HDRI bake-off: three 2K sunset candidates in one scene, screenshots compared, one chosen and logged as D-015. Role: reviewer with user. Follows: VISUAL_STYLE.md
@@ -61,7 +61,7 @@ Each task names its role (docs/roles/) and the system file it follows.
 - T-M7-08 First-run tutorial (D-040). Role: builder. Follows: app-flow-and-settings.md
 
 ## M8 - Web release - TODO
-- T-M8-01 GitHub Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
+- T-M8-01 Cloudflare Pages deploy workflow. Role: builder. Follows: ARCHITECTURE.md
 - T-M8-02 Cross-browser and device test pass (QA.md). Role: reviewer
 - T-M8-03 Credits screen checked against assets/licences/. Role: asset-helper
 

@@ -1,5 +1,8 @@
-// Traffic cars and boda-bodas: data and per-step movement (traffic.md). Pure, no Babylon.
-import { TRAFFIC } from '../core/settings';
+// Traffic cars and boda-bodas (traffic.md). A car is placed by its arc length `s` along the route,
+// its direction, and its lateral offset to the left of travel. Pure, no Babylon.
+import { ROAD, TRAFFIC } from '../core/settings';
+import type { Route } from '../gameplay/route';
+import { leftNormal } from '../gameplay/route';
 import { approach, clamp, kmhToMs } from '../utils/math';
 
 export type VehicleKind = 'hatch' | 'pickup' | 'matatu' | 'boda';
@@ -25,15 +28,19 @@ export interface TrafficCar {
   readonly pool: Pool;
   active: boolean;
   kind: VehicleKind;
-  x: number;
-  z: number;
-  dir: 1 | -1; // +1 travels +z (forward lane), -1 travels -z (oncoming)
+  dir: 1 | -1; // +1 travels with the route, -1 against it (the oncoming lane)
+  s: number; // arc length along the route
+  lateral: number; // metres to the left of the route line, for this car's travel direction
   speedMs: number; // magnitude
   targetMs: number;
   braking: boolean;
   paletteIndex: number;
-  lateralTargetX: number; // boda only
+  lateralTargetM: number; // boda only
   laneHoldS: number; // boda only: time until it picks a new lateral target
+  // World pose, written by placeOnRoute each step.
+  x: number;
+  z: number;
+  heading: number;
 }
 
 export function createSlot(slot: number, pool: Pool): TrafficCar {
@@ -42,20 +49,19 @@ export function createSlot(slot: number, pool: Pool): TrafficCar {
     pool,
     active: false,
     kind: pool === 'boda' ? 'boda' : 'hatch',
-    x: 0,
-    z: 0,
     dir: 1,
+    s: 0,
+    lateral: ROAD.laneOffsetM,
     speedMs: 0,
     targetMs: 0,
     braking: false,
     paletteIndex: 0,
-    lateralTargetX: 0,
+    lateralTargetM: ROAD.laneOffsetM,
     laneHoldS: 0,
+    x: 0,
+    z: 0,
+    heading: 0,
   };
-}
-
-export function headingOf(dir: 1 | -1): number {
-  return dir === 1 ? 0 : Math.PI;
 }
 
 export function halfExtents(car: TrafficCar): { halfWidth: number; halfLength: number } {
@@ -63,26 +69,36 @@ export function halfExtents(car: TrafficCar): { halfWidth: number; halfLength: n
   return { halfWidth: spec.widthM / 2, halfLength: spec.lengthM / 2 };
 }
 
-// One cars step. The leader is the nearest car ahead in the same lane, or null.
-// Returns the nothing; mutates the car in place (pooled objects are reused).
+// Works out the world position and heading from the route, direction and lateral offset.
+// The oncoming car travels the route backwards, so its left is the route's right.
+export function placeOnRoute(car: TrafficCar, route: Route): void {
+  const pose = route.pointAt(car.s);
+  const travel = pose.heading + (car.dir === 1 ? 0 : Math.PI);
+  const left = leftNormal(travel);
+  car.x = pose.x + left.x * car.lateral;
+  car.z = pose.z + left.z * car.lateral;
+  car.heading = travel;
+}
+
+// One car step. The leader is the nearest car ahead in the same lane and direction, or null.
 export function stepCar(car: TrafficCar, leader: TrafficCar | null, dt: number): void {
   let desired = car.targetMs;
   if (leader) {
-    const gap =
-      Math.abs(leader.z - car.z) -
-      (KIND_SPECS[leader.kind].lengthM + KIND_SPECS[car.kind].lengthM) / 2;
+    const between = Math.abs(leader.s - car.s);
+    const gap = between - (KIND_SPECS[leader.kind].lengthM + KIND_SPECS[car.kind].lengthM) / 2;
     // Hold at least minGapM. Within 10 m of that, match the leader and back off.
-    const leaderMs = leader.speedMs;
-    const followed = leaderMs + (gap - TRAFFIC.minGapM) * TRAFFIC.followGain;
+    const followed = leader.speedMs + (gap - TRAFFIC.minGapM) * TRAFFIC.followGain;
     if (gap < TRAFFIC.minGapM + 10) desired = Math.min(desired, Math.max(0, followed));
-    if (gap < TRAFFIC.minGapM) desired = Math.min(desired, Math.max(0, leaderMs - 2));
+    if (gap < TRAFFIC.minGapM) desired = Math.min(desired, Math.max(0, leader.speedMs - 2));
   }
-  const accel = TRAFFIC.accelMs2;
-  const brake = TRAFFIC.brakeMs2;
-  const next = approach(car.speedMs, desired, desired > car.speedMs ? accel * dt : brake * dt);
+  const next = approach(
+    car.speedMs,
+    desired,
+    desired > car.speedMs ? TRAFFIC.accelMs2 * dt : TRAFFIC.brakeMs2 * dt,
+  );
   car.braking = next < car.speedMs - 1e-6;
   car.speedMs = clamp(next, 0, kmhToMs(160));
-  car.z += car.dir * car.speedMs * dt;
+  car.s += car.dir * car.speedMs * dt;
 }
 
 // Boda-bodas: keep to the left, change lateral target every few seconds, filter between lanes.
@@ -92,11 +108,10 @@ export function stepBoda(car: TrafficCar, rng: () => number, dt: number): void {
   car.laneHoldS -= dt;
   if (car.laneHoldS <= 0) {
     const [lo, hi] = TRAFFIC.bodaBandM;
-    const offset = lo + (hi - lo) * rng();
-    car.lateralTargetX = -car.dir * offset; // dir +1: left is -x; dir -1: left is +x
-    car.laneHoldS =
-      TRAFFIC.bodaLaneHoldS[0] + (TRAFFIC.bodaLaneHoldS[1] - TRAFFIC.bodaLaneHoldS[0]) * rng();
+    car.lateralTargetM = lo + (hi - lo) * rng();
+    const [holdLo, holdHi] = TRAFFIC.bodaLaneHoldS;
+    car.laneHoldS = holdLo + (holdHi - holdLo) * rng();
   }
-  car.x = approach(car.x, car.lateralTargetX, TRAFFIC.bodaLateralMs * dt);
-  car.z += car.dir * car.speedMs * dt;
+  car.lateral = approach(car.lateral, car.lateralTargetM, TRAFFIC.bodaLateralMs * dt);
+  car.s += car.dir * car.speedMs * dt;
 }

@@ -5,13 +5,12 @@ import type { InputState } from '../core/input';
 import { COLLISION, PICKUP, RUN, ROAD, TRAFFIC } from '../core/settings';
 import { createRng } from '../utils/random';
 import { NO_CONTROLS, PlayerCarController, type Controls } from '../vehicles/playerCar';
-import { halfExtents, headingOf, type TrafficCar } from '../vehicles/trafficCar';
+import { halfExtents, type TrafficCar } from '../vehicles/trafficCar';
 import { TrafficSystem } from '../vehicles/trafficSpawner';
 import { boxOverlap, withinCheckRadius, type Box } from './collisions';
-import { buildGates, gateCrossed, type Gate } from './checkpoints';
+import { gateCrossed, gatesOnRoute, type Gate } from './checkpoints';
 import { RunController, type RunEvents, type RunSnapshot } from './gameState';
-
-export const START = { x: ROAD.forwardLaneX, z: 0, heading: 0 } as const;
+import { leftNormal, Route } from './route';
 
 export function readControls(input: InputState): Controls {
   return {
@@ -40,19 +39,37 @@ export class RunSession {
   private readonly touching = new Set<number>();
 
   constructor(
+    readonly route: Route = Route.straight(ROAD.fallbackLengthM),
     private readonly seed: number = TRAFFIC.seed,
     carSlots: number = TRAFFIC.activeCarsPc,
     bodaSlots: number = TRAFFIC.bodaCount,
   ) {
-    this.run = new RunController(this.bus);
-    this.player = new PlayerCarController(PICKUP, START.x, START.z, START.heading);
-    this.traffic = new TrafficSystem(createRng(seed), carSlots, bodaSlots);
-    this.gates = buildGates(RUN.checkpointCount, RUN.checkpointSpacingM, RUN.gateHalfWidthM, 0);
+    this.gates = gatesOnRoute(
+      route,
+      RUN.checkpointCount,
+      RUN.checkpointSpacingM,
+      RUN.gateHalfWidthM,
+    );
+    this.run = new RunController(this.bus, this.gates.length);
+    this.player = new PlayerCarController(PICKUP, 0, 0, 0);
+    this.traffic = new TrafficSystem(createRng(seed), route, carSlots, bodaSlots);
+    this.placeAtStart();
+  }
+
+  // Start point: the north end of the route, in the left lane, facing along the route (D-024).
+  private placeAtStart(): void {
+    const pose = this.route.pointAt(0);
+    const left = leftNormal(pose.heading);
+    this.player.reset(
+      pose.x + left.x * ROAD.laneOffsetM,
+      pose.z + left.z * ROAD.laneOffsetM,
+      pose.heading,
+    );
   }
 
   reset(): void {
     this.run.reset();
-    this.player.reset(START.x, START.z, START.heading);
+    this.placeAtStart();
     this.traffic.reset(createRng(this.seed));
     this.touching.clear();
   }
@@ -64,7 +81,8 @@ export class RunSession {
     this.run.tick(dt);
     // Controls only count while the run is live. Countdown and run-over both coast to rest.
     this.player.update(this.run.isRunning ? controls : NO_CONTROLS, dt);
-    this.traffic.update(dt, this.player.snapshot.z);
+    const playerS = this.route.project(this.player.snapshot.x, this.player.snapshot.z).s;
+    this.traffic.update(dt, playerS);
     this.resolveContacts();
 
     const cur = this.player.snapshot;
@@ -98,7 +116,7 @@ export class RunSession {
 
   private trafficBox(car: TrafficCar): Box {
     const { halfWidth, halfLength } = halfExtents(car);
-    return { x: car.x, z: car.z, heading: headingOf(car.dir), halfWidth, halfLength };
+    return { x: car.x, z: car.z, heading: car.heading, halfWidth, halfLength };
   }
 
   // Overlap is checked every step for traffic near the player. Contact counts once per touch.
