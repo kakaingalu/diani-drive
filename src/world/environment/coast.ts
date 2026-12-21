@@ -1,13 +1,9 @@
-// Beach, sea and foam along the east side of the route (environment.md, VISUAL_STYLE.md).
+// Beach along the east side of the route (environment.md, VISUAL_STYLE.md). The sea is in water.ts.
 // PLACEHOLDER: the shoreline is a fixed offset from the road. The real coastline needs OSM
-// coastline data (not in the current extract). Replace SHORE_OFFSET_M when it is added.
+// coastline data (not in the current extract). Replace shoreOffsetM in settings.ts when it is added.
 import { Color3, MeshBuilder, Mesh, PBRMaterial, Scene, Vector3 } from '@babylonjs/core';
 import type { Point, Route } from '../../gameplay/route';
-
-const SHORE_OFFSET_M = 140; // road centre to shoreline, east (placeholder)
-const BEACH_START_M = 8; // sand starts this far from the road centre
-const SHALLOW_END_M = 420;
-const SEA_END_M = 1800;
+import { ENVIRONMENT } from '../../core/settings';
 
 // Offsets a polyline toward the east (+x) by `d` metres. Uses the normal that points east.
 export function eastOffset(points: readonly Point[], d: number): Vector3[] {
@@ -28,7 +24,8 @@ export function eastOffset(points: readonly Point[], d: number): Vector3[] {
   });
 }
 
-function ribbon(
+// A flat ribbon between two polylines at height y. Shared with water.ts.
+export function ribbon(
   scene: Scene,
   name: string,
   a: Vector3[],
@@ -42,7 +39,8 @@ function ribbon(
   return mesh;
 }
 
-function pbr(scene: Scene, name: string, colour: Color3, roughness: number): PBRMaterial {
+// A non-metal PBR surface. Shared with water.ts.
+export function pbr(scene: Scene, name: string, colour: Color3, roughness: number): PBRMaterial {
   const mat = new PBRMaterial(name, scene);
   mat.albedoColor = colour;
   mat.metallic = 0;
@@ -51,21 +49,12 @@ function pbr(scene: Scene, name: string, colour: Color3, roughness: number): PBR
   return mat;
 }
 
-export function createCoast(scene: Scene, route: Route): void {
-  const pts = route.points;
-  const beachMat = pbr(scene, 'sand', new Color3(0.9, 0.84, 0.72), 0.9); // #E6D7B8
-  const shallowMat = pbr(scene, 'sea-shallow', new Color3(0.12, 0.54, 0.55), 0.08); // #1F8A8C
-  const deepMat = pbr(scene, 'sea-deep', new Color3(0.05, 0.3, 0.39), 0.05); // #0E4D64
-  const foamMat = pbr(scene, 'foam', new Color3(0.95, 0.95, 0.92), 0.6);
-
-  const roadEdge = eastOffset(pts, BEACH_START_M);
-  const shore = eastOffset(pts, SHORE_OFFSET_M);
-  const shallow = eastOffset(pts, SHALLOW_END_M);
-  const sea = eastOffset(pts, SEA_END_M);
-
-  ribbon(scene, 'beach', roadEdge, shore, 0.04, beachMat);
-  ribbon(scene, 'sea-shallow', shore, shallow, 0.02, shallowMat);
-  ribbon(scene, 'sea-deep', shallow, sea, 0.02, deepMat);
-  // A thin foam line along the shore.
-  ribbon(scene, 'foam', shore, eastOffset(pts, SHORE_OFFSET_M + 1.5), 0.06, foamMat);
+// Returns the beach meshes, which receive shadows.
+export function createCoast(scene: Scene, route: Route): Mesh[] {
+  const s = ENVIRONMENT.sea;
+  const [r, g, b] = s.sand;
+  const sand = pbr(scene, 'sand', new Color3(r, g, b), 0.9);
+  const roadEdge = eastOffset(route.points, s.beachStartM);
+  const shore = eastOffset(route.points, s.shoreOffsetM);
+  return [ribbon(scene, 'beach', roadEdge, shore, 0.04, sand)];
 }

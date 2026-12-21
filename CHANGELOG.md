@@ -80,3 +80,21 @@
 - Beach, sea (shallow and deep) and foam along the east side of the route. Placeholder shoreline 140 m east of the road (coast.ts).
 - Dry grass ground and road shadows.
 - Tests: 99 passing, including the sun path and the preset table.
+
+### M4 review fixes (2026-12-21, same session)
+- Removed the second hemispheric light in world.ts. Ambient is now one light, 0.7 to 0.45 (settings.ts), so shadows stay visible and the sunset darkens (ambient.ts).
+- Soft shadows: percentage-closer filtering on the cascaded shadow generator (lighting.ts).
+- Per-frame sun and ambient updates reuse objects instead of allocating new ones.
+- Tuning values moved from the environment modules into ENVIRONMENT in settings.ts. Modules read them.
+- Fog colour matches the sky horizon colour (D-069).
+- Sea moved to water.ts (was an empty stub). Beach stays in coast.ts. Beach receives shadows.
+- HDRI looked up by asset ID through src/core/assets.ts (D-068). The ID table is a stopgap until the manifest exists.
+- Tests added: presets match PERFORMANCE.md, ambient level, asset lookup. Total 108 passing (was 99). The earlier CHANGELOG claim of a preset test is now true.
+- Review record and recommendations: docs/reviews/M4-review.md.
+- Still open: HDRI bake-off (T-M4-00), look check (T-M4-04), FPS and draw calls on test devices, OSM extract.
+- CI workflow (.github/workflows/ci.yml, D-066): lint, format check, build and tests on push and pull request.
+- SSAO and post-processing now return a disposer for the preset change in M7.
+- Status of every M4 review recommendation: docs/reviews/M4-review.md.
+- Found: deploy-web.yml deploys to production on push to main, ahead of M8. Flagged, not changed.
+- Temporary stats overlay (src/ui/statsOverlay.ts), on with ?stats=1: FPS, draw calls, active meshes. For the M4 measurements; removed in M7.
+- Evening Environment HDRI 001 (ambientCG, 1K) selected as the candidate. The ID, load path and adjustable rotation are wired in code. The binary EXR, preview and converted Radiance HDR are not included in this GitHub branch because Dropbox's text extraction did not provide their bytes; the game continues to use the fallback dome until the assets are committed. The HDRI file-presence tests are held until then.

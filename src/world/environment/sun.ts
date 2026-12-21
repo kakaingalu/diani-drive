@@ -1,18 +1,11 @@
 // Sun path over the run clock (environment.md, D-024, D-027). Pure: no Babylon.
 // Elevation falls linearly from 25 degrees at the start to 0 at sunset (the clock reaching zero).
 // Azimuth is fixed at 245 degrees (west-south-west over the land), so shadows fall east (D-027).
-import { RUN } from '../../core/settings';
+// The numbers live in settings.ts (ENVIRONMENT.sun).
+import { ENVIRONMENT, RUN } from '../../core/settings';
 import { clamp, lerp } from '../../utils/math';
 
-export const SUN = {
-  startElevationDeg: 25,
-  endElevationDeg: 0,
-  azimuthDeg: 245, // from north, clockwise
-  warmWhite: [1, 0.96, 0.88] as const,
-  orange: [1, 0.55, 0.25] as const,
-  intensityStart: 1.0,
-  intensityEnd: 0.35,
-} as const;
+export const SUN = ENVIRONMENT.sun;
 
 export interface Vec3 {
   readonly x: number;

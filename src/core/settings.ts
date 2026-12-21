@@ -115,3 +115,63 @@ export const RUN = {
 } as const;
 
 // Tuning for the placeholder dev readout is gone; the HUD (M2 temporary) replaces it.
+
+// Environment tuning (environment.md, VISUAL_STYLE.md, PERFORMANCE.md). The modules in
+// src/world/environment/ read these values and never hard-code them.
+// Colours are linear RGB, 0 to 1. Change a value here, then check it in the look check (T-M4-04).
+export const ENVIRONMENT = {
+  sun: {
+    startElevationDeg: 25, // D-024: sun height at the run start
+    endElevationDeg: 0, // sunset, when the run clock reaches zero
+    azimuthDeg: 245, // from north, clockwise: west-south-west over the land (D-027)
+    warmWhite: [1, 0.96, 0.88],
+    orange: [1, 0.55, 0.25],
+    intensityStart: 1.0,
+    intensityEnd: 0.35,
+  },
+  // The only hemispheric (sky) light in the scene. A second one made the shadows vanish (review fix).
+  ambient: {
+    dayIntensity: 0.7,
+    duskIntensity: 0.45,
+    colour: [0.9, 0.92, 1], // cools toward blue at dusk by duskBlueDrop
+    duskBlueDrop: 0.2,
+  },
+  shadows: {
+    distanceM: 150, // reach from the camera (environment.md)
+    filterQuality: 'medium', // percentage-closer filtering: soft edges, not hard steps
+  },
+  // The sky and the fog share one horizon colour, so the haze blends into the sky with no seam.
+  sky: {
+    hdriAssetId: 'hdri-evening-1k', // resolved by src/core/assets.ts (D-068). Evening Environment HDRI 001 (ambientCG, CC0)
+    hdriRotationY: 0, // radians: turn the HDRI to line its sun up with the game sun (look check)
+    horizon: [0.96, 0.7, 0.51], // #F4B183
+    domeRadiusM: 1800, // fallback dome used until the HDRI is in place
+  },
+  haze: {
+    density: 0.0009, // exponential squared; light, tuned in the look check
+  },
+  grade: {
+    exposure: 1.0,
+    contrast: 1.08,
+    highlightsHue: 40, // warm highlights
+    highlightsDensity: 15,
+    shadowsHue: 210, // cool shadows
+    shadowsDensity: 10,
+  },
+  bloom: {
+    threshold: 0.9, // only sun glints and lights bloom
+    weight: 0.25,
+    kernel: 48,
+  },
+  sea: {
+    sand: [0.9, 0.84, 0.72], // #E6D7B8
+    shallow: [0.12, 0.54, 0.55], // #1F8A8C
+    deep: [0.05, 0.3, 0.39], // #0E4D64
+    foam: [0.95, 0.95, 0.92],
+    shoreOffsetM: 140, // placeholder until OSM coastline data is added (T-M4-03)
+    beachStartM: 8,
+    shallowEndM: 420,
+    seaEndM: 1800,
+    foamWidthM: 1.5,
+  },
+} as const;

@@ -11,10 +11,10 @@ Sky, sun, shadows, sea and post-processing. Makes the place look like a real coa
 - Haze: thickens with distance and has a warm tint.
 
 ## Built with
-Babylon HDR environment texture (2K, D-015), a DirectionalLight with cascaded shadow maps, a water shader, and a default rendering pipeline for bloom, tone mapping and grading. SSAO on High only.
+Babylon HDR environment texture (Evening Environment HDRI 001, 1K, public/hdri/evening_1k.hdr, looked up by ID; see D-070), a DirectionalLight with cascaded shadow maps using percentage-closer filtering, one hemispheric ambient light, a PBR sea, and a default rendering pipeline for bloom, tone mapping and grading. SSAO on High only. All values live in settings.ts (ENVIRONMENT).
 
 ## Files
-src/world/environment/sky.ts, lighting.ts, water.ts, postfx.ts.
+src/world/environment/sky.ts (sky and fallback dome), sun.ts (sun path, pure), ambient.ts (ambient level, pure), lighting.ts (sun, ambient, shadows), water.ts (sea and foam), coast.ts (beach), postfx.ts (haze, grade, bloom, AO). Asset lookup: src/core/assets.ts.
 
 ## Behaviour
 - The sun's elevation falls from 25 degrees at run start to 0 degrees at timer zero (sunset).

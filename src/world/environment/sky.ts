@@ -1,5 +1,5 @@
-// Sky: a sunset HDRI when one is present in public/hdri/, otherwise a plain gradient dome.
-// The HDRI is an asset (T-M4-00): place the chosen 2K file at public/hdri/sunset_2k.hdr.
+// Sky: a sunset HDRI when one is present, otherwise a plain horizon-coloured dome.
+// The HDRI is an asset (T-M4-00). It is looked up by ID (src/core/assets.ts), never by path.
 import {
   Color3,
   HDRCubeTexture,
@@ -9,10 +9,12 @@ import {
   StandardMaterial,
   Vector3,
 } from '@babylonjs/core';
+import { assetUrl } from '../../core/assets';
+import { ENVIRONMENT } from '../../core/settings';
 
-const HDRI_PATH = 'hdri/sunset_2k.hdr';
-const HORIZON = new Color3(0.96, 0.7, 0.51); // #F4B183
-const DOME_RADIUS_M = 1800;
+const [hr, hg, hb] = ENVIRONMENT.sky.horizon;
+const HORIZON = new Color3(hr, hg, hb);
+const DOME_RADIUS_M = ENVIRONMENT.sky.domeRadiusM;
 
 export interface SkySource {
   readonly kind: 'hdri' | 'dome';
@@ -32,15 +34,17 @@ async function hdriPresent(url: string): Promise<boolean> {
 }
 
 export async function applySky(scene: Scene): Promise<SkySource> {
-  const url = `${import.meta.env.BASE_URL}${HDRI_PATH}`;
+  const url = assetUrl(ENVIRONMENT.sky.hdriAssetId);
   if (await hdriPresent(url)) {
     const texture = new HDRCubeTexture(url, scene, 256);
+    texture.rotationY = ENVIRONMENT.sky.hdriRotationY;
     scene.environmentTexture = texture;
     scene.createDefaultSkybox(texture, true, DOME_RADIUS_M * 1.6);
     return { kind: 'hdri', follow: () => undefined };
   }
 
   // Fallback: a flat horizon-coloured dome, so the scene is never bare black.
+  // Until the HDRI is in place this is what the player sees, and the sea has nothing to reflect.
   scene.clearColor.r = HORIZON.r;
   scene.clearColor.g = HORIZON.g;
   scene.clearColor.b = HORIZON.b;

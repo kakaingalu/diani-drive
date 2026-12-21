@@ -1,26 +1,32 @@
 # Dev notes - read first
 
 ## Current state
-- Milestone: M4 in progress. Code done: sun path, shadows, sky (HDRI if present), haze, post-processing, presets, placeholder beach and sea.
-- Not done: the HDRI bake-off (T-M4-00) and the look check (T-M4-04). Both need you and screenshots.
-- Checks: build, 99 tests, lint and format clean. Not run in a browser, so nothing about the look is verified.
+- Milestone: M4 in progress. Review fixes applied (docs/reviews/M4-review.md): one ambient light, soft shadows, tuning values in settings.ts, sea in water.ts, asset lookup by ID, presets tested.
+- HDRI candidate selected: Evening Environment HDRI 001 (1K). The code targets `public/hdri/evening_1k.hdr`, but its binary source, preview and converted HDR files were not available through Dropbox text extraction and are not in this branch. The game therefore continues to use the fallback dome.
+- Not done: the look check (T-M4-04) and FPS and draw calls on the test devices. Both need you and screenshots.
+- Checks: CI workflow added; this branch's GitHub CI run is the verification source. No browser look check has been run. The HDRI file-presence test is held until the binary asset is committed.
 
 ## Next task
-- T-M4-00 (you): download three 2K sunset HDRIs from Poly Haven (CC0), put the one you like at public/hdri/sunset_2k.hdr, run `npm run dev`, and tell me which looked best. Log the choice as D-015.
-- Then T-M4-04: screenshot the same spot with and without the HDRI and compare to VISUAL_STYLE.md.
-- Still open: M1 and M2 driving review, M3 real road run (tools/fetch-osm.py), and the gap-review decisions.
+- T-M4-00 is partial: the HDRI candidate and loading code are present, but the binary files still need to be committed. Confirm CC0 on the exact ambientCG asset page before release; close D-015 only after the look check and licence confirmation.
+- To measure FPS and draw calls: open the game with `?stats=1` added to the address (for example http://localhost:5173/?stats=1). The overlay (src/ui/statsOverlay.ts) is temporary and goes away in M7.
+- Then T-M4-04: screenshot the same spot with and without the HDRI and compare to VISUAL_STYLE.md. Record FPS and draw calls on the test devices.
+- Still open: M1 and M2 driving review, M3 real road run (tools/fetch-osm.py), gap-review decisions, confirming D-066, D-068 and D-069, and the deploy trigger (see review).
 
 ## Implementation choices (not in the spec)
-- Sun elevation is linear in the run clock (25 to 0 degrees over 8 minutes). That is a time-lapse; the real drop takes about 1.8 hours (see D-059, still pending).
-- Ambient light: 0.45 to 0.7, cooling at dusk. Sun intensity 1.0 to 0.35.
-- The sky dome follows the camera and is not lit or fogged.
-- HDRI path is public/hdri/sunset_2k.hdr (not assets/). A build step to copy it from assets/ comes later.
-- Fog: exponential squared, density 0.0009, warm colour. Tuned in the look check.
-- The shoreline is a fixed offset, not OSM coastline. Water is a plain PBR surface with no reflections until an HDRI is present.
+- Sun elevation is linear in the run clock (25 to 0 degrees over 8 minutes). That is a time-lapse; the real drop takes about 1.8 hours (D-059, still pending).
+- Ambient: one light, 0.7 to 0.45, cooling at dusk. Sun intensity 1.0 to 0.35. All in settings.ts (ENVIRONMENT).
+- The sky dome follows the camera and is not lit or fogged. Fog and the sky horizon share one colour (D-069).
+- HDRI looked up by asset ID (D-068). The ID table in src/core/assets.ts is a stopgap until the manifest exists.
+- The shoreline is a fixed offset, not OSM coastline. The sea is a plain PBR surface with no reflections until the HDRI is present.
 
 ## Known issues
-- Nothing has been seen rendered. The HDRI load path, shadows, post-processing and SSAO are unverified on screen. Each post-processing stage is wrapped so a failure logs and the game still runs.
-- Bundle about 7.4 MB (1.6 MB gzip). Whole Babylon imported. Trim before M7.
+- Nothing has been seen rendered. The HDRI load path, shadow softness, fog and post-processing are unverified on screen.
+- No OSM extract yet, so the game runs on the flat test road. Coast and roads cannot be judged on real geometry.
+- Ground and roads use StandardMaterial, not PBR (VISUAL_STYLE.md says all PBR). Left for M5 with textures.
+- Foam sits on the shoreline; environment.md says the reef.
+- Bundle about 7.3 MB (1.6 MB gzip). Whole Babylon imported. Trim before M7.
+- CI now runs lint, format, build and tests on push (ci.yml, D-066). Confirm it passes on the first push.
+- deploy-web.yml deploys to production on every push to main. The spec puts it in M8. Consider removing the push trigger until then (docs/reviews/M4-review.md).
 - Junctions, dashed centre line, matatu stops and potholes still not built (M3 open items).
 
 ## Handoff rule

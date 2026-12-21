@@ -1,8 +1,32 @@
-# PLACEHOLDER - enabled in M8 (deploy-web) / M9 (build-desktop). Spec: docs/TASKS.md
-name: placeholder-ci
-on: workflow_dispatch
+# CI (D-066): lint, format check, type check with build, and tests on every push and pull request.
+# Runs from M1. This is the gate for the Definition of done in docs/QA.md.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  placeholder:
+  check:
+    name: Lint, format, build and test
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Placeholder - not built yet"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (from the lock file)
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Format check
+        run: npm run format:check
+      - name: Build (type check and bundle)
+        run: npm run build
+      - name: Test
+        run: npm test

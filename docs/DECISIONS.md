@@ -62,6 +62,9 @@ Each entry: ID, date, decision, status. To change a decision, add a new entry. N
 | D-056 | 2026-12-21 | Errors: unsupported browser shows a clear message, asset failure shows Retry, errors logged to the console only. No crash reporting in v1 | Decided |
 | D-057 | 2026-12-21 | Electron builds stay unsigned for the prototype. The Windows warning is documented in the README | Decided |
 | D-058 | 2026-12-21 | Pause stops the clock, traffic, NPCs and the sun. Resume continues from the same moment | Decided |
+| D-068 | 2026-12-21 | Assets are looked up by ID (src/core/assets.ts), never by path. The ID-to-path table is the only place a path is written until the manifest build step exists | PROPOSED, confirm |
+| D-069 | 2026-12-21 | Fog colour equals the sky horizon colour (#F4B183), so the haze blends into the sky with no seam. Tune density in the look check | PROPOSED, confirm |
+| D-070 | 2026-12-21 | Sky HDRI: Evening Environment HDRI 001 (ambientCG, 1K, CC0), converted to Radiance .hdr at public/hdri/evening_1k.hdr. Its sun sits about 6 degrees up on the right side, against the game sun at 25 degrees (D-029). Rotation is tunable (sky.hdriRotationY). Confirm in the look check: the cool blue dusk may need warming or a different HDRI | PROPOSED, look check decides |
 
 ## Note on D-013
 As far as I know, 200 km/h is not a normal public-road limit in Kenya. Roughly 50 km/h in towns and 100 km/h on open roads are the limits I'm aware of. I can't check current law from here, so use the posted signs and check the rules before publishing. The 200 km/h figure is now treated as a car's top speed question: D-020 sets the cars at 160 and 180 km/h.

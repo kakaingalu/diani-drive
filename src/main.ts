@@ -16,6 +16,8 @@ import { SunRig } from './world/environment/lighting';
 import { applySky } from './world/environment/sky';
 import { applyHaze, applyPostFx } from './world/environment/postfx';
 import { createCoast } from './world/environment/coast';
+import { createSea } from './world/environment/water';
+import { createStatsOverlay, statsRequested } from './ui/statsOverlay';
 import { sunElevationDeg, sunState } from './world/environment/sun';
 
 interface LoadedMap {
@@ -93,7 +95,9 @@ async function start(): Promise<void> {
   for (const body of trafficView.bodyMeshes) sun.addCaster(body);
   const sky = await applySky(scene);
   applyHaze(scene);
-  createCoast(scene, map.route);
+  // The beach receives shadows; the sea sits too low and far out to need them.
+  for (const beach of createCoast(scene, map.route)) sun.addReceiver(beach);
+  createSea(scene, map.route);
   applyPostFx(scene, chase.camera, preset);
 
   const hud = new Hud(element('hud'), element('result'));
@@ -103,6 +107,10 @@ async function start(): Promise<void> {
 
   const input = new InputState();
   attachKeyboard(window, input);
+
+  const updateStats = statsRequested(window.location.search)
+    ? createStatsOverlay(engine, scene)
+    : null;
 
   const loop = new FixedStepLoop((dt) => {
     if (input.wasPressed('restart')) {
@@ -122,6 +130,7 @@ async function start(): Promise<void> {
     sun.update(sunState(sunElevationDeg(session.run.snapshot.clockS)));
     sky.follow(chase.camera.position);
     hud.update(session.snapshot);
+    updateStats?.();
     scene.render();
   });
 

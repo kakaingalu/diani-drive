@@ -1,15 +1,6 @@
 // World meshes: ground, road strips from the route data, and checkpoint gate markers.
 // M3: roads come from the OSM extract (roads.ts). Junction rounding and dashes come later.
-import {
-  Color3,
-  Color4,
-  HemisphericLight,
-  Mesh,
-  MeshBuilder,
-  Scene,
-  StandardMaterial,
-  Vector3,
-} from '@babylonjs/core';
+import { Color3, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { Gate } from '../gameplay/checkpoints';
 import type { Point } from '../gameplay/route';
 import type { RoadPiece } from './map/roads';
@@ -69,11 +60,8 @@ export function createWorld(
   roads: readonly RoadPiece[],
   gates: readonly Gate[],
 ): Mesh[] {
+  // Lighting is owned by the environment (SunRig, environment/lighting.ts). This file adds no lights.
   const receivers: Mesh[] = [];
-  scene.clearColor = new Color4(0.62, 0.7, 0.8, 1);
-
-  const light = new HemisphericLight('sky', new Vector3(0, 1, 0), scene);
-  light.intensity = 1.1;
 
   const ground = MeshBuilder.CreateGround('ground', { width: 6000, height: 6000 }, scene);
   ground.material = material(scene, 'groundMat', COLOURS.ground);
